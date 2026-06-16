@@ -200,10 +200,8 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "<trigger_context>new issue with '@claude' in body</trigger_context>",
     );
-    expect(prompt).toContain(
-      "[Create a PR](https://github.com/owner/repo/compare/main",
-    );
-    expect(prompt).toContain("The target-branch should be 'main'");
+    expect(prompt).toContain("gh pr create --base main");
+    expect(prompt).toContain("The target (base) branch is 'main'");
   });
 
   test("should generate prompt for issue assigned event", async () => {
@@ -228,9 +226,7 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "<trigger_context>issue assigned to 'claude-bot'</trigger_context>",
     );
-    expect(prompt).toContain(
-      "[Create a PR](https://github.com/owner/repo/compare/develop",
-    );
+    expect(prompt).toContain("gh pr create --base develop");
   });
 
   test("should generate prompt for issue labeled event", async () => {
@@ -255,9 +251,7 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "<trigger_context>issue labeled with 'claude-task'</trigger_context>",
     );
-    expect(prompt).toContain(
-      "[Create a PR](https://github.com/owner/repo/compare/main",
-    );
+    expect(prompt).toContain("gh pr create --base main");
   });
 
   // Removed test - direct_prompt field no longer supported in v1.0
@@ -521,7 +515,7 @@ describe("generatePrompt", () => {
     expect(prompt).not.toContain(
       "IMPORTANT: You are already on the correct branch (",
     );
-    expect(prompt).not.toContain("Create a PR](https://github.com/");
+    expect(prompt).not.toContain("gh pr create");
   });
 
   test("should include Issue-specific instructions only for Issue events", async () => {
@@ -548,9 +542,9 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "IMPORTANT: You are already on the correct branch (claude/issue-789-20240101-1200)",
     );
-    expect(prompt).toContain("Create a PR](https://github.com/");
+    expect(prompt).toContain("gh pr create --base main");
     expect(prompt).toContain(
-      "If you created anything in your branch, your comment must include the PR URL",
+      "your comment must include the URL of the pull request you opened",
     );
 
     // Should NOT contain PR-specific instructions
@@ -588,7 +582,7 @@ describe("generatePrompt", () => {
       "IMPORTANT: You are already on the correct branch (claude/issue-123-20240101-1200)",
     );
     expect(prompt).toContain(
-      "The branch-name is the current branch: claude/issue-123-20240101-1200",
+      "the head branch is the current branch 'claude/issue-123-20240101-1200'",
     );
   });
 
@@ -614,15 +608,13 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "You are already on the correct branch (claude/pr-456-20240101-1200)",
     );
+    expect(prompt).toContain("gh pr create --base main");
     expect(prompt).toContain(
-      "Create a PR](https://github.com/owner/repo/compare/main",
-    );
-    expect(prompt).toContain(
-      "The branch-name is the current branch: claude/pr-456-20240101-1200",
+      "the head branch is the current branch 'claude/pr-456-20240101-1200'",
     );
     expect(prompt).toContain("Reference to the original PR");
     expect(prompt).toContain(
-      "If you created anything in your branch, your comment must include the PR URL",
+      "your comment must include the URL of the pull request you opened",
     );
 
     // Should NOT contain open PR instructions
@@ -655,10 +647,10 @@ describe("generatePrompt", () => {
     );
 
     // Should NOT contain new branch instructions
-    expect(prompt).not.toContain("Create a PR](https://github.com/");
+    expect(prompt).not.toContain("gh pr create");
     expect(prompt).not.toContain("You are already on the correct branch");
     expect(prompt).not.toContain(
-      "If you created anything in your branch, your comment must include the PR URL",
+      "your comment must include the URL of the pull request you opened",
     );
   });
 
@@ -683,9 +675,7 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "You are already on the correct branch (claude/pr-789-20240101-1230)",
     );
-    expect(prompt).toContain(
-      "Create a PR](https://github.com/owner/repo/compare/develop",
-    );
+    expect(prompt).toContain("gh pr create --base develop");
     expect(prompt).toContain("Reference to the original PR");
   });
 
@@ -711,10 +701,10 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "You are already on the correct branch (claude/pr-999-20240101-1400)",
     );
-    expect(prompt).toContain("Create a PR](https://github.com/");
+    expect(prompt).toContain("gh pr create --base main");
     expect(prompt).toContain("Reference to the original PR");
     expect(prompt).toContain(
-      "If you created anything in your branch, your comment must include the PR URL",
+      "your comment must include the URL of the pull request you opened",
     );
   });
 
@@ -739,7 +729,7 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "You are already on the correct branch (claude/pr-555-20240101-1500)",
     );
-    expect(prompt).toContain("Create a PR](https://github.com/");
+    expect(prompt).toContain("gh pr create --base main");
     expect(prompt).toContain("Reference to the original PR");
   });
 
