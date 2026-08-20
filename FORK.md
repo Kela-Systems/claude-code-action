@@ -18,7 +18,7 @@ the diff tiny and localized so syncing with upstream stays cheap.
 In **tag mode** (the mode used by an `@claude` mention, with no `prompt:` input), the
 action auto-generates a large user prompt that the calling workflow can't control.
 Two of its built-in instructions conflicted with our requirements, and
-`--append-system-prompt` (which only adds to the *system* prompt) could not reliably
+`--append-system-prompt` (which only adds to the _system_ prompt) could not reliably
 override them — so we changed the source instead.
 
 ### Change 1 — open a real PR instead of emitting a "Create a PR" link
@@ -39,12 +39,12 @@ We strip it.
 
 ## What we changed (keep this list current when syncing)
 
-| File | Change |
-|------|--------|
-| `src/create-prompt/index.ts` | `generateDefaultPrompt`: the `eventData.claudeBranch` block in "B. For Straightforward Changes" now instructs `gh pr create …` instead of the compare-link, and drops the signature. "5. Final Update" line now says "include the URL of the pull request you opened". |
-| `src/create-prompt/index.ts` | `generateSimplePrompt` (only used when `USE_SIMPLE_PROMPT=true`): same compare-link → `gh pr create` swap. |
-| `src/entrypoints/update-comment-link.ts` | The post-run step's auto-appended PR link no longer puts `Generated with [Claude Code]` in the prefilled `body=`. |
-| `test/create-prompt.test.ts` | Assertions updated to match (`gh pr create --base …`, "the head branch is the current branch '…'", "your comment must include the URL of the pull request you opened"). |
+| File                                     | Change                                                                                                                                                                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/create-prompt/index.ts`             | `generateDefaultPrompt`: the `eventData.claudeBranch` block in "B. For Straightforward Changes" now instructs `gh pr create …` instead of the compare-link, and drops the signature. "5. Final Update" line now says "include the URL of the pull request you opened". |
+| `src/create-prompt/index.ts`             | `generateSimplePrompt` (only used when `USE_SIMPLE_PROMPT=true`): same compare-link → `gh pr create` swap.                                                                                                                                                             |
+| `src/entrypoints/update-comment-link.ts` | The post-run step's auto-appended PR link no longer puts `Generated with [Claude Code]` in the prefilled `body=`.                                                                                                                                                      |
+| `test/create-prompt.test.ts`             | Assertions updated to match (`gh pr create --base …`, "the head branch is the current branch '…'", "your comment must include the URL of the pull request you opened").                                                                                                |
 
 Everything else is upstream. We intentionally **did not** change: the comment-only
 communication model (`mcp__github_comment__update_claude_comment`), the "push to the
@@ -74,9 +74,23 @@ bun install
 bun test test/create-prompt.test.ts
 bun run typecheck                  # tsc --noEmit
 # then publish a new release tag and bump the ref in the consuming workflow:
-git tag kela-v2 && git push origin kela-main kela-v2
+git tag kela-vN && git push origin kela-main kela-vN   # next tag after the newest in 'Sync state'
 ```
 
 The conflict surface is the prompt strings in `src/create-prompt/index.ts` — if
 upstream reworks the prompt structure, re-apply Change 1 and Change 2 by intent
 (real `gh pr create`, no signature) rather than by literal patch.
+
+## Sync state
+
+| Synced to upstream            | `CLAUDE_CODE_VERSION` | Tag       |
+| ----------------------------- | --------------------- | --------- |
+| `main` @ 2026-08-20 (2.1.237) | 2.1.237               | `kela-v2` |
+| `main` @ 2026-06-16 (2.1.178) | 2.1.178               | `kela-v1` |
+
+`base-action/action.yml` pins an exact `CLAUDE_CODE_VERSION`, and neither this fork
+nor the consuming workflows pass `--model` — so the pinned CLI's _default_ model is
+what actually runs. A stale tag therefore silently keeps running a superseded model
+(`kela-v1` was still on Opus 4.8 two months after upstream had moved on). Check this
+table against upstream when a sync feels overdue, and pin `--model` in the consuming
+workflow if it must not drift.
